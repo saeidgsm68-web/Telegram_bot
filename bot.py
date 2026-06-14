@@ -1,17 +1,16 @@
 import requests
 import os
 import time
-import google.generativeai as genai
+from google import genai
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import threading
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 
-genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel("gemini-2.0-flash")
+client = genai.Client(api_key=GEMINI_API_KEY)
 
-SYSTEM_PROMPT = """تو یک دستیار هوشمند حرفه‌ای فارسی‌زبان هستی. همیشه به فارسی روان پاسخ بده."""
+SYSTEM_PROMPT = "تو یک دستیار هوشمند فارسی‌زبان هستی. همیشه به فارسی روان پاسخ بده."
 
 def send_message(chat_id, text):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
@@ -19,8 +18,10 @@ def send_message(chat_id, text):
 
 def get_gemini_response(user_message):
     try:
-        chat = model.start_chat()
-        response = chat.send_message(SYSTEM_PROMPT + "\n\nکاربر: " + user_message)
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=SYSTEM_PROMPT + "\n\nکاربر: " + user_message
+        )
         return response.text
     except Exception as e:
         return f"خطا: {str(e)}"
